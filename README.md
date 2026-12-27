@@ -15,7 +15,7 @@ For incident responders, on Windows, Linux and macOS evidence. Fast, offline, on
 *An imported KAPE package. One word in the filter, and browser, file table, change journal, prefetch, event logs and task tell
 one story: a fake PDF editor, from its download to the deleted shadow copies.*
 
-*Urmă* is Romanian for a trace, a footprint. **[Download 0.10.1 for Windows](../../releases/latest)**,
+*Urmă* is Romanian for a trace, a footprint. **[Download 0.10.2 for Windows](../../releases/latest)**,
 free to use, also at work. [Manual](docs/manual.md), [changes](CHANGELOG.md), [terms](TERMS.md).
 
 ## What it solves
@@ -74,7 +74,7 @@ missing from the collection.
 
 ## Quick start
 
-1. Take `Urma-Timeline-0.10.1.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
+1. Take `Urma-Timeline-0.10.2.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
    Nothing to install, Windows 10 / Server 2016 or later. It is not code-signed, so SmartScreen warns at the first start. An antivirus may object as well: the
    program contains rules that quote the commands of attacks. The SHA-256 of the zip stands beside the download.
 2. Drop a folder, a zip or a disk image on the window, then **Build the timeline**.
