@@ -3,10 +3,17 @@
 <p align="center"><b>One super timeline from everything the evidence holds.</b><br>
 For incident responders, on Windows, Linux and macOS evidence. Fast, offline, one file to start.</p>
 
+> [!NOTE]
+> **Work in progress.** Urma is still being developed, and there may be bugs. Check what matters with a second tool, and please
+> report what does not work under [Issues](https://github.com/cosmin-stan/urma-timeline/issues). Never post real evidence there.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/timeline-dark.png">
-  <img src="docs/images/timeline-light.png" alt="Urma Timeline: eleven rows of 6,023 tell how a fake meeting app was downloaded, asked for the password, read the keychain and installed itself. The detections stand on the left.">
+  <img src="docs/images/timeline-light.png" alt="Urma Timeline with an imported KAPE package. The filter PaperFox leaves 24 of 828 rows: the download in Chrome, the file in the file table, prefetch, PowerShell, a Defender exclusion, a scheduled task, a service, the copied SAM hive and the deleted shadow copies. The detections stand on the left.">
 </picture>
+
+*An imported KAPE package. One word in the filter, and browser, file table, change journal, prefetch, event logs and task tell
+one story: a fake PDF editor, from its download to the deleted shadow copies.*
 
 *Urmă* is Romanian for a trace, a footprint. **[Download 0.10.1 for Windows](../../releases/latest)**,
 free to use, also at work. [Manual](docs/manual.md), [changes](CHANGELOG.md), [terms](TERMS.md).
