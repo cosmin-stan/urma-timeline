@@ -8,7 +8,7 @@ For incident responders, on Windows, Linux and macOS evidence. Fast, offline, on
   <img src="docs/images/timeline-light.png" alt="Urma Timeline: eleven rows of 6,023 tell how a fake meeting app was downloaded, asked for the password, read the keychain and installed itself. The detections stand on the left.">
 </picture>
 
-*Urmă* is Romanian for a trace, a footprint. **[Download 0.10.0 for Windows](../../releases/latest)**,
+*Urmă* is Romanian for a trace, a footprint. **[Download 0.10.1 for Windows](../../releases/latest)**,
 free to use, also at work. [Manual](docs/manual.md), [changes](CHANGELOG.md), [terms](TERMS.md).
 
 ## What it solves
@@ -67,12 +67,12 @@ missing from the collection.
 
 ## Quick start
 
-1. Take `Urma-Timeline-0.10.0.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
+1. Take `Urma-Timeline-0.10.1.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
    Nothing to install, Windows 10 / Server 2016 or later. It is not code-signed, so SmartScreen warns at the first start. An antivirus may object as well: the
    program contains rules that quote the commands of attacks. The SHA-256 of the zip stands beside the download.
 2. Drop a folder, a zip or a disk image on the window, then **Build the timeline**.
 3. Filter: `powershell -update user:ana` (with, without, by whom), `id:4624 LogonType:10`, `re:mimi(katz|lib)`. A right-click on a cell does the rest.
-4. Mark rows (**1** suspicious, **2** malicious, **3** benign), write notes, **Save**. The report has them all.
+4. Mark rows (**1** suspicious, **2** malicious, **3** benign), write notes, **Save**. *Export* makes a report of them.
 
 To try it without evidence, press *Open the demo case*.
 
@@ -103,10 +103,10 @@ The [manual](docs/manual.md) lists it in full, with the [limits](docs/manual.md#
 From evidence to a finished CSV, on the same computer with 4 cores. Both programs read the unpacked folder, file table and
 SRUM included:
 
-| Collection | Urma 0.10.0 | Plaso 20261027 (`win7_slow`) |
+| Collection | Urma 0.10.1 | Plaso 20261027 (`win7_slow`) |
 |---|---|---|
 | Small KAPE set, 74 MB | **2 s**, 209,000 rows | 59 s, 296,000 rows |
-| Larger set, 1.5 GB | **34 s**, 2.6 million rows | about 20 minutes |
+| Larger set, 1.5 GB | **about 40 s**, 2.6 million rows | about 20 minutes |
 
 Measured on 27 December 2026, Plaso on the larger set on 25 December. The two do not count rows alike: Urma puts equal
 times of one file on one row. Plaso reads some formats that Urma does not, and needs less memory (1.1 GB against 1.9 GB for the

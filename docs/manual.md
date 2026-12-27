@@ -146,7 +146,8 @@ timeline, mark their rows, and can be thrown away again. On the same evidence th
 Urma.
 
 **Export** writes the rows shown, or all: CSV, the seventeen columns of log2timeline (for Timeline
-Explorer), JSON lines (for Timesketch), and a report.
+Explorer), JSON lines (for Timesketch), and a report. The report has the marked rows with your notes, the detections, the
+computers and what was read. Rows marked benign are in it only with a note.
 
 Size: 4.2 million rows are read in half a minute with four cores, take 2.3 GB of memory while
 reading and 1.7 GB afterwards; a filter over all of them answers in less than half a second, a
@@ -176,6 +177,11 @@ list* writes it as CSV, `urma-cli --files list.csv` does the same.
 | No reader | This program does not read this kind; the note says what it is |
 | Not readable | Damaged, encrypted, or not what its name says |
 | Left out on purpose | Such as the logs of the collection tool about its own work |
+
+**What was met twice** is in the timeline once: a log in a shadow copy, in a collection of another day or sent once more by
+itself, a numbered record of an event log, a registry key, the copy a browser made of its history, exports that overlap. The
+note of the file says how many of its rows that were and in which other file they are. Two different logs that say the same in
+the same second both keep their row, and so do two equal lines of one log.
 
 An archive that was on the computer itself, such as a zip in a Downloads folder, is not unpacked: the names, sizes and
 times of the files in it are in the timeline, the files are not read. What is in it did not happen on this
@@ -312,6 +318,12 @@ finding is Critical and 10 are High.
 * Remote access tools are recognised by the name of the program: one that was renamed is not.
 * An indicator on your list is looked for as text. A file name can belong to a harmless file as well.
 * A case is held in memory. For very large collections read the computers one by one.
+* Do not open one case in two windows at once. The one that saves last writes its marks over those of the other.
+* Letters with accents can be stored in two parts (`u` and its dots), mostly in names from a Mac. A search for `Müller` does not
+  find that form; search for a part without such a letter.
+* Chinese, Japanese, Korean, Arabic, Hebrew and Thai letters and emoji are shown as boxes in the window. In the data, the search
+  and the exports they are right.
+* A table whose first row is longer than about 4,000 characters is not recognised. *Evidence* says "No reader".
 * Records of VPN, RD Gateway, DNS and Exchange servers, IIS configuration, BitLocker and a few
   others were mapped from their documentation, without samples to try them on.
 * The program is not code-signed, so SmartScreen warns at the first start.
