@@ -15,7 +15,7 @@ For incident responders, on Windows, Linux and macOS evidence. Fast, offline, on
 *An imported KAPE package. One word in the filter, and browser, file table, change journal, prefetch, event logs and task tell
 one story: a fake PDF editor, from its download to the deleted shadow copies.*
 
-*Urmă* is Romanian for a trace, a footprint. **[Download 0.10.2 for Windows](../../releases/latest)**,
+*Urmă* is Romanian for a trace, a footprint. **[Download 0.12.1 for Windows](../../releases/latest)**,
 free to use, also at work. [Manual](docs/manual.md), [changes](CHANGELOG.md), [terms](TERMS.md).
 
 ## What it solves
@@ -34,6 +34,7 @@ spreadsheet.
 | A timeline says *when*, not *why* | From any row to the raw event, the process tree, what started a program, and where a file came from |
 | Rules that flood you with alerts | The timeline comes first. Detection rules run when you ask for them, and their results can be thrown away |
 | More evidence turns up on day three | *Add evidence* puts it into the same case. Marks and notes stay on their rows, nothing comes in twice |
+| Millions of rows, and little time | [Connect an AI](#ask-the-case-with-an-ai-mcp) over MCP: it searches the case, names the row for what it says, and marks rows when you ask |
 
 ## How it works
 
@@ -74,7 +75,7 @@ missing from the collection.
 
 ## Quick start
 
-1. Take `Urma-Timeline-0.10.2.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
+1. Take `Urma-Timeline-0.12.1.zip` from the [releases](../../releases), unzip it and start `urma-timeline.exe`.
    Nothing to install, Windows 10 / Server 2016 or later. It is not code-signed, so SmartScreen warns at the first start. An antivirus may object as well: the
    program contains rules that quote the commands of attacks. The SHA-256 of the zip stands beside the download.
 2. Drop a folder, a zip or a disk image on the window, then **Build the timeline**.
@@ -89,6 +90,80 @@ Without a window:
 urma-cli evidence.zip --everything --case case.urma --l2t timeline.csv
 urma-cli case.urma more-logs --everything --case case-2.urma
 ```
+
+## Ask the case with an AI (MCP)
+
+Urma has an [MCP](https://modelcontextprotocol.io) server. An AI program that speaks MCP, such as Claude Desktop, Claude Code or one
+with a model on your own computer, can then investigate a saved case with you. It is optional, and off until you set it up.
+
+> [!IMPORTANT]
+> The server itself opens no connection, but **what the AI asks for goes to the AI**. With a model in the cloud, rows of your case
+> leave the computer, with the names, paths and passwords that stand in them. Check first whether that is allowed for your evidence.
+> With a model on your own computer nothing leaves it.
+
+### Set it up, once
+
+1. Make a folder for your cases, such as `D:\cases`, and save them there from Urma Timeline.
+2. In PowerShell, in the folder of Urma:
+
+   ```powershell
+   .\urma-cli.exe mcp --setup D:\cases
+   ```
+
+   It prints the settings with your paths already in them, for Claude Desktop, Claude Code and other programs.
+3. **Claude Desktop:** *Settings*, *Developer*, *Edit Config* shows `claude_desktop_config.json`. Quit Claude completely, also beside the
+   clock, and put this in. If the file has settings already, `"mcpServers"` goes in right after its very first `{`, with a comma behind
+   its last bracket:
+
+   ```json
+   {
+     "mcpServers": {
+       "urma": {
+         "command": "C:\\Tools\\Urma\\urma-cli.exe",
+         "args": ["mcp", "D:\\cases"]
+       }
+     }
+   }
+   ```
+
+   **Claude Code:** one command.
+
+   ```powershell
+   claude mcp add --scope user urma -- "C:\Tools\Urma\urma-cli.exe" mcp "D:\cases"
+   ```
+
+   **Any other program:** a local (stdio) server with the same command and arguments.
+4. Start the AI program again. *Settings*, *Developer* has to show `urma` as running.
+
+After an update of Urma in a new folder, change the path. A new case only has to be saved in the folder.
+
+### Ask
+
+```
+Use urma, case pc1. Run the detections and investigate. What happened on this computer?
+Name the row for everything you say.
+```
+
+Every row has a number: check what the AI says about #1234 with `row:1234` in the filter. To let it mark rows, say so: *mark the
+important rows yourself*, or *suggest marks* to accept or reject each in the window.
+
+### What the AI can do
+
+| | Tools |
+|---|---|
+| **Get an overview** | `list_cases` `case_overview` `list_detections` `get_detection` `run_detections` `evidence_read` |
+| **Search** | `search_rows` `count_values` `find_indicators` |
+| **Follow a lead** | `rows_around` `get_row` `process_tree` `trace_file` `follow_account` `follow_session` |
+| **Mark** | `suggest_marks` for you to accept, `set_marks` when you ask for it |
+| **Check its report** | `check_citations`: do the rows exist, and do they say that? |
+
+* **The evidence stays as it is.** Only marks can be written. They carry `AI:` before the note, and never take the place of yours.
+  `--no-suggestions` after `mcp` switches writing off, `--log FILE` keeps every question and answer.
+* **It reaches only the folder you name.** No tool takes a path, runs a program or opens a file.
+* **Every answer says whether it is complete**, and what was never read.
+* **An AI can be wrong**, and evidence can hold text meant to mislead it. Its report is a lead: check the rows.
+
+More in the [manual](docs/manual.md#ask-the-case-with-an-ai).
 
 ## What it reads
 
@@ -121,13 +196,14 @@ larger set).
 
 ## How far to trust it
 
-* **Evidence is only read**, and nothing leaves the computer. There is no telemetry and no update check.
+* **Evidence is only read**, and nothing leaves the computer by itself. There is no telemetry and no update check. Only if you
+  connect an AI, what it asks for goes to it.
 * **Every row says where it is from**: file, record or line number, and the raw event.
 * **Detections are leads, not conclusions.** On public recordings of attacks that nobody looked at while writing the rules,
   65 % of the files get a finding of Medium or more. The [manual](docs/manual.md#detection) has the whole measurement.
 * **It does not read everything.** No APFS or BitLocker volumes, no memory images, no carving, no ETL traces. What it does not
   read it names in *Evidence*.
-* Rules: 250 of its own, 37 correlations, and 2,259 of [SigmaHQ](https://github.com/SigmaHQ/sigma).
+* Rules: 250 of its own, 39 correlations, and 2,259 of [SigmaHQ](https://github.com/SigmaHQ/sigma).
 
 ## Terms
 
