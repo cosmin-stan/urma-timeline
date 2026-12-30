@@ -82,7 +82,9 @@ missing from the collection.
 3. Filter: `powershell -update user:ana` (with, without, by whom), `id:4624 LogonType:10`, `re:mimi(katz|lib)`. A right-click on a cell does the rest.
 4. Mark rows (**1** suspicious, **2** malicious, **3** benign), write notes, **Save**. *Export* makes a report of them.
 
-To try it without evidence, press *Open the demo case*.
+To try it without evidence, press *Open the demo case*. To try it with realistic evidence, take the three files in
+[Demo-sample](https://github.com/cosmin-stan/urma-timeline/tree/main/Demo-sample): one invented break-in over a Mac, a web server and a
+Windows PC, 190,000 rows, with a guide and the answers.
 
 Without a window:
 
