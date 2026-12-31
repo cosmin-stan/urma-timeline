@@ -1,25 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 692" role="img" aria-labelledby="t d" font-family="Inter,'Segoe UI',system-ui,-apple-system,Helvetica,Arial,sans-serif">
-<title id="t">How Urma works</title><desc id="d">Triage packages, disk images, EDR exports, logs, tables and timelines of other tools go into Urma. It recognises every file, reads all artefacts at once, puts every time into UTC, names computers, accounts and parent processes, and removes repeats. The result is one super timeline in one case file, with raw events, a process tree, traces of a file and detections on demand, and exports. What was not read is listed with the reason. Evidence found later is added to the same case.</desc>
+<title id="t">How Urma works</title><desc id="d">A collection of KAPE, UAC or Kangal goes into Urma, and logs and tables that belong to it. Other collections, disk images, EDR exports and timelines of other tools are read as well as they can be. It recognises every file, reads all artefacts at once, puts every time into UTC, names computers, accounts and parent processes, and removes repeats. The result is one super timeline in one case file, with raw events, a process tree, traces of a file and detections on demand, and exports. What was not read is listed with the reason. Evidence found later is added to the same case.</desc>
 <defs><marker id="m" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#93a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="n" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#fbb315" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect x="1" y="1" width="1198" height="690" rx="18" fill="#0a0f1c" stroke="#2b3860"/>
-<text x="28" y="46" font-size="19" font-weight="600" fill="#9aa7c4" text-anchor="start">What you have</text>
+<text x="28" y="46" font-size="19" font-weight="600" fill="#9aa7c4" text-anchor="start">What you give it</text>
 <text x="430" y="46" font-size="19" font-weight="600" fill="#9aa7c4" text-anchor="start">What Urma does</text>
 <text x="854" y="46" font-size="19" font-weight="600" fill="#9aa7c4" text-anchor="start">What you work with</text>
-<rect x="28" y="66" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4"/>
-<text x="46" y="97" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Triage packages</text>
-<text x="46" y="121" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">KAPE, Velociraptor, CyLR, UAC</text>
-<rect x="28" y="154" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4"/>
-<text x="46" y="185" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Disk images</text>
-<text x="46" y="209" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">E01, VMDK, VHDX, QCOW2, raw</text>
-<rect x="28" y="242" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4"/>
-<text x="46" y="273" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">EDR exports</text>
-<text x="46" y="297" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">Elastic, CrowdStrike Falcon</text>
-<rect x="28" y="330" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4"/>
-<text x="46" y="361" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Logs and tables</text>
-<text x="46" y="385" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">any text, CSV or JSON with times</text>
-<rect x="28" y="418" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4"/>
-<text x="46" y="449" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Timelines of other tools</text>
-<text x="46" y="473" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">Plaso, mactime, Timesketch</text>
+<rect x="28" y="66" width="318" height="74" rx="11" fill="#1a2447" stroke="#93a6ff" stroke-width="1.8"/>
+<text x="46" y="97" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">KAPE</text>
+<text x="46" y="121" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">Windows: folder, zip or VHDX</text>
+<text x="330" y="97" font-size="14" font-weight="600" fill="#93a6ff" text-anchor="end">tested</text>
+<rect x="28" y="154" width="318" height="74" rx="11" fill="#1a2447" stroke="#93a6ff" stroke-width="1.8"/>
+<text x="46" y="185" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">UAC</text>
+<text x="46" y="209" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">Linux and macOS: tar.gz</text>
+<text x="330" y="185" font-size="14" font-weight="600" fill="#93a6ff" text-anchor="end">tested</text>
+<rect x="28" y="242" width="318" height="74" rx="11" fill="#1a2447" stroke="#93a6ff" stroke-width="1.8"/>
+<text x="46" y="273" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Kangal</text>
+<text x="46" y="297" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">macOS: tar</text>
+<text x="330" y="273" font-size="14" font-weight="600" fill="#93a6ff" text-anchor="end">tested</text>
+<rect x="28" y="330" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="46" y="361" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">Logs and tables beside it</text>
+<text x="46" y="385" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">text, CSV or JSON with times</text>
+<rect x="28" y="418" width="318" height="74" rx="11" fill="#151e33" stroke="#2b3860" stroke-width="1.4" stroke-dasharray="6 5"/>
+<text x="46" y="449" font-size="18" font-weight="600" fill="#e8ecf7" text-anchor="start">As well as it can</text>
+<text x="46" y="473" font-size="16" font-weight="400" fill="#9aa7c4" text-anchor="start">Velociraptor, images, EDR, Plaso</text>
 <rect x="430" y="66" width="340" height="426" rx="16" fill="#0f1626" stroke="#93a6ff" stroke-width="1.8"/>
 <g transform="translate(448 82) scale(.54)"><path d="M57.80 8.69L55.48 8.34L54.25 8.26L53.25 8.23L52.41 8.25L51.00 8.35L49.74 8.49L48.60 8.66L47.59 8.87L45.84 9.34L44.31 9.86L43.00 10.44L41.79 11.05L40.65 11.67L39.58 12.31L37.75 13.67L36.35 14.95L73.42 24.19L72.97 22.45L72.24 20.45L71.75 19.42L71.18 18.37L70.53 17.30L69.74 16.20L68.69 15.03L67.40 13.80L66.62 13.16L65.69 12.47L64.64 11.75L63.44 11.00L62.70 10.59L61.82 10.14L60.69 9.64L58.48 8.86Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/><path d="M33.53 18.33L32.52 19.89L31.64 21.48L30.88 23.11L30.25 24.76L29.98 25.60L73.20 36.38L73.40 35.52L73.70 33.79L73.90 32.02L73.99 30.23L73.97 28.41Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/><path d="M29.15 29.48L28.97 31.25L28.90 33.05L29.01 34.89L29.22 36.75L29.35 37.69L68.19 47.38L68.67 46.59L69.63 45.01L70.53 43.42L71.29 41.80L71.98 40.16Z" fill="#FFB020" stroke="#FFB020" stroke-width="1.1" stroke-linejoin="round"/><path d="M30.00 41.93L30.32 43.83L30.61 45.71L30.86 47.59L31.02 48.99L62.83 56.92L63.45 55.72L64.31 54.12L65.19 52.52L66.11 50.94Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/><path d="M31.12 52.65L31.02 54.43L30.90 56.22L30.85 57.11L59.71 64.31L60.04 63.48L60.69 61.83L61.35 60.18Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/><path d="M29.74 62.28L29.66 62.48L29.57 62.69L29.48 62.89L29.40 63.10L29.22 63.51L29.04 63.92L28.86 64.33L28.68 64.73L28.33 65.55L27.99 66.38L27.68 67.20L27.40 68.04L27.14 68.88L26.90 69.73L57.05 77.25L57.26 76.39L57.45 75.54L57.62 74.67L57.76 73.80L57.87 72.92L57.97 72.04L58.01 71.59L58.06 71.15L58.11 70.71L58.15 70.27L58.18 70.05L58.21 69.83L58.23 69.61L58.26 69.39Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/><path d="M26.13 73.62L26.01 75.40L26.07 77.23L26.33 79.11L26.85 81.05L27.72 83.09L28.28 84.13L28.99 85.22L29.87 86.34L30.93 87.51L31.51 88.11L32.18 88.73L33.04 89.40L34.23 90.15L35.47 90.69L36.85 91.26L37.87 91.51L39.35 91.66L40.70 91.77L42.11 91.66L43.17 91.47L44.06 91.24L44.85 90.99L46.33 90.45L47.64 89.87L48.78 89.24L49.78 88.59L51.55 87.21L52.95 85.75L54.09 84.22L55.03 82.64L55.80 81.02Z" fill="#93A6FF" stroke="#93A6FF" stroke-width="1.1" stroke-linejoin="round"/></g>
 <text x="512" y="116" font-size="25" font-weight="700" fill="#e8ecf7" text-anchor="start">Urma</text>

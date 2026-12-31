@@ -1,5 +1,125 @@
 # Changes
 
+## 0.14.0
+
+**A new aim.** Urma no longer claims to read any evidence there is. It is made for the collections of **KAPE** (Windows), **UAC** (Linux and
+macOS) and **Kangal** (macOS), and is tested on real ones. Everything else is still read as well as it can be, and Urma says which
+of the two yours is.
+
+**Which collection it is**
+
+* The start page has the commands to collect with, to copy. *Evidence*, the report and `urma-cli` say with which tool and version a
+  collection was made, whether it came to its end, whether every file it lists is here, and what was left out: files with the same
+  content (KAPE), the browsers (UAC with the profile `ir_triage`).
+* The manual has a chapter on [which collection to use](https://github.com/cosmin-stan/urma-timeline/blob/main/docs/manual.md#which-collection-to-use), and one on
+  [how Urma knows what a file is](https://github.com/cosmin-stan/urma-timeline/blob/main/docs/manual.md#how-it-knows-what-a-file-is).
+
+**Columns**
+
+* **Summary** is the new name of *What happened*. `summary:` looks in it.
+* **Source file** is new: the file each row was read from, with its place in the collection and on the computer. It stands beside the
+  other columns from the beginning; `file:` looks in it. *Description* with the raw event on one line is under *Columns*.
+* A path too long for its place is cut at the beginning, also in the menus and the filters: the name of the file stays in sight.
+
+**KAPE**
+
+* **The VHDX that KAPE writes was opened and gave no rows at all.** It is read now, also inside a zip.
+* Files KAPE had to rename because their path was too long have their path and account again. Event logs whose names KAPE writes
+  another way (`%4`) are recognised.
+* **Shortcuts and jump lists** have a new reader. Large jump lists were taken for empty before.
+* **New:** Office documents (who wrote and who saved them, when, whether they bring macros or load something from an address), the traces
+  .NET leaves of each program, and what `certutil` and Windows fetched (`CryptnetUrlCache`), with address and time.
+* Volumes and drive letters name the device behind them. The last computers of the Remote Desktop client are all there.
+* One large collection was held against log2timeline: no file, no registry key and no record in use of an event log that it found is missing
+  here. Of older records in unused space each of the two finds some that the other does not.
+
+**UAC**
+
+* **Running programs** come from all lists of UAC together (`ps`, `/proc`, `lsof`): each program once, with parent, command and what
+  is odd about it, such as a deleted file.
+* **A virtual machine that was paused** makes `ps` name a start that is days too late. `/proc` proves it, so Urma sets such a row to the
+  moment the program was seen first, and keeps the time of `ps` beside it.
+* **New: connections** from sixteen lists, each once and with its program, also those in the network of a container.
+* **New:** timers that fired, open sessions, networks, containers of Docker and Podman and their logs, programs in the kernel (eBPF),
+  packages of `rpm` and `dnf`, jobs of `at` and `anacron`, sockets, watched paths, additions and generators of systemd, kernel modules,
+  PAM, udev, commands that `apt` runs, trash, servers `wget` spoke to.
+* **Debian 13 and others have their logins in a new database** (`wtmp.db`, `lastlog2.db`). It is read. Where the login records are
+  missing, the list `last` printed takes their place.
+* A command that goes on in the next line is shown whole. Settings below `/etc` are no longer taken for logs, nor are answers of UAC.
+
+**Browsers**
+
+* **New:** saved sign-ins (never the passwords), what was typed into the address bar, bookmarks, tabs open and closed, icons, what sites
+  were allowed in Firefox and when somebody last used them, servers that answered with their addresses, and what sites stored.
+* Downloads have every address from the one that was clicked to the one that sent the file, how much arrived, and whether it was
+  stopped or found dangerous.
+
+**What was not read**
+
+* *Empty* is only said of an empty file. A file that was understood and has nothing for a timeline is *No times in it*, with the reason.
+* Each answer of UAC and each file of a browser or of macOS without a reader is named for what it is.
+
+These rows are made when the evidence is read, so read it anew into a new case. The rows of a case of 0.13.0 stay as they are.
+
+## 0.13.0
+
+Evidence of macOS, after collections of one Mac with two collectors, and public samples of its unified log.
+
+**Kangal**
+
+* **Collections of [Kangal](https://github.com/DataDog/kangal)**, the collector of Datadog for macOS, are read as what they are: the
+  `.tar` as it comes, the unpacked folder, or one `.json.gz` of it. Every module has sentences of its own: sites visited, downloads,
+  permissions, startup items, logins, commands, running programs with what started them, connections, installations, devices,
+  keychain, extensions. A module this program does not know yet gets rows too. The values of cookies are not kept.
+  Before, they were read as tables of any tool: sites without their address, most records several times, file events and logins not
+  at all.
+* *Evidence* says of each module what Kangal says about it: found nothing, could not read all of it, was kept out by macOS, was broken
+  off. The log about its own work makes no rows.
+
+**The unified log of macOS**
+
+* **Wherever it lies**: in a collection of UAC, in the text Kangal makes of it, also when that has gigabytes, and as a `.logarchive`
+  in an archive. The last was unpacked and then not read, without a word.
+* **Sentences for what matters**: sign-ins and refused passwords, screen locked and unlocked, passwords changed, rights and
+  permissions asked for, what Gatekeeper and XProtect checked, refused or stopped, programs started by launchd with their PID,
+  volumes, USB devices, restarts. The wordings of older versions are known, from macOS 10.13 on.
+* What macOS writes about its daily work is in the background. *Evidence* says how many entries have no row, and which programs
+  wrote most of them.
+
+**File events of macOS (FSEvents)**
+
+* Each row says what happened: created, removed, renamed, modified, permissions or owner changed, volume mounted. Some of the signs
+  for that were read wrongly before: a folder in which something was written stood there as *created*.
+* What stands out stays in view, such as startup items, downloads, programs, disk images, scripts and volumes. The rest is in the
+  background.
+
+**More from UAC**
+
+* **Running programs** (`ps` with the start of each) are read, from Linux and macOS, with their account and what started them. The
+  process tree works with them.
+* **New:** the log of launchd, logins as `last` of macOS prints them, crash reports (`.ips`), and lists of hashes. A hash stands in
+  the rows about its file, for *Find*, *Traces of a file* and indicators of your own.
+* One Mac is one computer, whatever name a log gives it. Accounts have their names instead of numbers, on Linux too.
+* Permissions (TCC) say *limited* or *no decision* where that is the answer, for what they are, and who decided. Logins (`utmpx`)
+  also tell when the computer was shut down.
+* Startup items that come with macOS, and the helpers of browsers, are in the background. The false alarm about one of them
+  (`kdumpd`) is gone.
+
+**Nothing gets lost in silence**
+
+* **Archives and raw disk images in pieces** (`x.tar.001`, `x.tar.002` ...) are read as one. Before, only the first piece was.
+* An archive that is damaged or cut off says so, with the file in which it ends. Files that could not be unpacked are named.
+* *Evidence* names what was on the computer but not collected, when a list of its files is there to compare.
+* A kind of artefact whose files are all empty says *read, no rows*, no longer 100 %.
+
+**Smaller things**
+
+* Process tree: a program and what it started in the same second are linked also where a list has only whole seconds. Connections
+  in lists count for their program.
+* In tables, a column such as `created_raw` beside `created` makes no second row.
+
+These rows are made when the evidence is read, so read it anew into a new case.
+
 ## 0.12.1
 
 * **The AI can set marks itself** when you ask for it, without a click for each. They carry `AI:` before the note, and never take the
@@ -23,7 +143,7 @@ Four more things an AI can do with a case over MCP. It still never changes the c
 * **Ask a case with an AI.** `urma-cli mcp` lets Claude or any other AI program that speaks MCP put questions to a saved case: search,
   count, what happened around a row, process tree, all traces of a file, detections, what was not read. It only reads, reaches only
   the case or the folder you name, and is off until you set it up. `urma-cli mcp --setup` prints the settings. What the AI asks for
-  goes to the AI: read the [manual](docs/manual.md#ask-the-case-with-an-ai) before you connect a model in the cloud.
+  goes to the AI: read the [manual](https://github.com/cosmin-stan/urma-timeline/blob/main/docs/manual.md#ask-the-case-with-an-ai) before you connect a model in the cloud.
 * Rows have a number, which the AI names for what it says. `row:1234` in the filter goes to it, `row:1200-1240` shows a stretch, and
   the panel says it for every row.
 

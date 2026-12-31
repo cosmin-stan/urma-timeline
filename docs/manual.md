@@ -4,13 +4,90 @@ The [front page](../README.md) shows it in pictures.
 
 *Urmă* is Romanian for a trace, a footprint.
 
-Urma Timeline reads evidence from Windows, Linux and macOS and puts every trace into one super timeline in UTC, to filter
-and sort like a spreadsheet. Detection rules run when you ask for them.
+Urma Timeline reads what KAPE, UAC or Kangal collected from a Windows, Linux or macOS computer, and puts every trace into one
+super timeline in UTC, to filter and sort like a spreadsheet. Detection rules run when you ask for them.
 
 * `urma-timeline.exe` is the program with a window.
 * `urma-cli.exe` does the same without one. `urma-cli --help` lists the options.
 
 One file each, nothing to install, Windows 10 / Server 2016 or later, 64-bit.
+
+## Which collection to use
+
+Urma is made for the collections of three tools, and was tested on real ones. Give it what the tool wrote, as it wrote it: the
+folder, the zip or tar, or the VHDX.
+
+| Computer | Tool | Command |
+|---|---|---|
+| Windows | KAPE | `kape.exe --tsource C: --tdest E:\KAPE\%m --target !SANS_Triage --tdd false --vhdx %m` |
+| Linux | UAC | `sudo ./uac -p ir_triage -a 'files/browsers/*' /mnt/usb` |
+| macOS | UAC | `sudo ./uac -p ir_triage -a 'files/browsers/*' /Volumes/USB` |
+| macOS | Kangal | `sudo kangal collect -m all` |
+
+KAPE and UAC bring what Urma needs most: **the files themselves, with the path each of them had on its computer**. The path says what
+a file is and whose it was, and the file holds more than any table somebody made of it. Kangal reads the files on the Mac and writes
+records of its own; Urma knows every one of its modules.
+
+| If you give instead | This is lost |
+|---|---|
+| The tables KAPE makes with its *modules* | What the other tool left out, deleted records, the raw event |
+| Files put together by hand in one folder | Computer, account and time zone. What is known by its place only, is not recognised |
+| Files renamed, or opened and saved | Also what they are, and their own times |
+
+**KAPE**
+
+* `--tdd false`: otherwise KAPE copies a file only once when two have the same content, and it is missing at the second place.
+* `--vhdx %m` keeps the times of the files exact, `--zip %m` stores them to two seconds and in local time. For the timeline this
+  makes little difference: the times come from the `$MFT` and from what is in the files.
+* `--vss` takes the shadow copies along. Each is read, and what is the same in them is told once.
+* Since 1 January 2026 KAPE may not be used on networks of third parties or for paid engagements any more. It stays free for
+  authorities, education, research and use inside a company ([its FAQ](https://github.com/EricZimmerman/KapeDocs/blob/master/Pages/50-Frequently-asked-questions.md)).
+
+**UAC**
+
+* The profile `ir_triage` leaves out the browsers. `-a 'files/browsers/*'` takes them along with their caches; these can be large,
+  and `-a 'files/browsers/*,!files/browsers/cache.yaml'` leaves them out. *Evidence* says when a collection has no browsers for this reason.
+* UAC 3.5.0 does not know where Chromium lies when it is a package of the distribution (`~/.config/chromium`). Copy that folder too.
+* Leave the archive as it is. When it is unpacked and zipped again, the exact times of the files are gone.
+* On a Mac, first give the Terminal *Full Disk Access* (*System Settings*, *Privacy & Security*). Without it macOS keeps Safari, Mail
+  and other data closed, also to root.
+
+**Kangal** needs root and *Full Disk Access* too. More under [Collections of a Mac](#collections-of-a-mac).
+
+When it was read, *Evidence* says with which tool and version a collection was made, whether it came to its end, and whether every
+file it lists is here. It also says whether Urma was **tested** on this kind. Velociraptor, CyLR, disk images and exports of an EDR
+are read as well as they can be, but were never held against real ones: compare what matters with a second tool.
+
+## How it knows what a file is
+
+Nobody has to tell Urma what it gets. Every row went through these steps:
+
+1. **Each file is judged by itself**, by its path, its name and its first bytes. `C/Windows/System32/config/SYSTEM` that begins with
+   `regf` is a registry hive, and `CMD.EXE-0BD30981.pf` that begins with `MAM` is a prefetch file. Archives and the VHDX are opened, and
+   each file in them is judged the same way.
+2. **The readers stand in a fixed order, and the first that recognises the file takes it**: first the artefacts of Windows, the browsers,
+   macOS and Linux and the answers of UAC, then timelines of other tools and exports, and last the general readers for tables and for
+   any log with times. What nobody takes stands in *Evidence* with the reason.
+3. **The reader gives each row its kind**, such as `Security:4624`, `Registry:RunKey` or `Prefetch`.
+4. **One table makes *Source* and *Source type* of the kind.** The words of *Source* follow log2timeline:
+
+   | The file | A row of it | Source | Source type |
+   |---|---|---|---|
+   | `…/winevt/logs/Security.evtx` | record 4624 | EVT | Security |
+   | `…/Users/ann/NTUSER.DAT` | a value of the key `Run` | REG | Run key |
+   | `$MFT` | times of a file | FILE | File table (MFT) |
+   | `…/Windows/prefetch/CMD.EXE-….pf` | a start | EXEC | Prefetch |
+   | `…/Chrome/User Data/Default/History` | a visit | WEBHIST | Chrome, history |
+   | `[root]/var/log/wtmp` | a login | LOGIN | Login records |
+   | `[root]/etc/cron.d/backup` | a job | TASK | cron |
+   | `live_response/process/ps_….txt` | a program | LIVE | Running processes and connections |
+
+   One file can have rows of several kinds: a registry hive has them in REG, EXEC and OPENED.
+5. **Computer, account and time zone come from the path and from the evidence itself**: the name of the computer from its registry or
+   its settings, the account from the folder below `Users` or `home`, the zone from the registry, `/etc/timezone` or `/etc/localtime`.
+
+*Source file* names the file of every row, with its place in the collection and on the computer. Open the filter of the column *Source*
+and point at a word: a sentence says what it stands for.
 
 ## Evidence
 
@@ -20,12 +97,14 @@ are locked otherwise). It works on copies in the temporary folder, deleted after
 computer whose free space matters as evidence, collect with a triage tool to another disk.
 **Open the demo case** shows a made-up intrusion on five machines.
 
-It takes triage packages (KAPE, Velociraptor, CyLR, UAC, or any folder that keeps the original
-paths), zip / 7z / tar / gz / bz2 / xz, disk images (E01, VMDK, VHD, VHDX, QCOW2, raw) with
-NTFS or ext2/3/4 volumes, partitioned by MBR, GPT or linear LVM, single files, and what an EDR
-recorded, exported from Elastic or CrowdStrike Falcon. Timelines of Plaso, `mactime` and Timesketch
-are read row by row as if the evidence itself were there. It also takes the CSV and JSON
-of any tool or script, as long as there is a time in it.
+It takes [the collections above](#which-collection-to-use) as a folder, zip, 7z, tar, gz, bz2 or xz, also in pieces (`x.tar.001`,
+`x.tar.002`), or as the VHDX of KAPE. A log or a table that belongs to the case can lie beside them: it takes text, CSV
+and JSON with times.
+
+**As well as it can**, and not tested on real cases: collections of Velociraptor and CyLR, any folder that keeps the original paths, disk
+images (E01, VMDK, VHD, VHDX, QCOW2, raw) with NTFS or ext2/3/4 volumes, partitioned by MBR, GPT or linear LVM, and what an EDR
+recorded, exported from Elastic or CrowdStrike Falcon. Timelines of Plaso, `mactime` and Timesketch are read row by row as if the
+evidence itself were there.
 
 Nothing leaves the computer, unless you connect an [AI](#ask-the-case-with-an-ai) to a case, and evidence is only read. A case is saved as a `.urma` file, a plain SQLite database.
 
@@ -45,9 +124,14 @@ What goes in:
 | Archives on the computer | Names, sizes and times of the files in every zip, 7z and tar, also in the Recycle Bin. They are not unpacked, except old logs in the log folders of the system |
 | PowerShell transcripts | All of the text, also of scripts and services that show no prompt |
 | Any other log | Whatever text log has a time at the start of its lines: Apache and nginx errors, SQL Server, PostgreSQL, Exchange, ESXi, backup and VPN software... TeamViewer, AnyDesk and the ESXi shell get sentences of their own |
-| Browsers | History, downloads and searches; cookies without their values, forms, extensions with origin and permissions, permissions of sites, and the cache with the address of the server |
+| Browsers | History, downloads and searches; saved sign-ins without the passwords and cookies without their values; forms, what was typed into the address bar, bookmarks, tabs open and closed, icons; extensions with origin and permissions; what sites were allowed, when somebody last used them, what they stored; the cache, and servers that answered, with their addresses |
 | Windows Server | User Access Logging: account, role, address, first and last use and the number of each day |
-| The rest | Prefetch, Amcache, ShimCache, SRUM, Defender's detection history, shortcuts and jump lists with the times of the files they point to, scheduled tasks, WMI, shell histories, logins, launch agents, unified log |
+| Unified log of macOS | Sign-ins, rights and permissions asked for, what Gatekeeper and XProtect checked or stopped, starts by launchd, volumes, USB devices, restarts. The other messages of the programs concerned are kept too; those of all others are counted |
+| FSEvents of macOS | Every record with what happened to the file or folder. The time is that of the journal file, which can be written much later than the change |
+| The computer while it ran | Of UAC and Kangal: programs with parent, start and command line, and connections with the program of each, also those in containers; timers that fired, sessions, programs in the kernel (eBPF). Lists of `Get-Process`, WMI and Velociraptor too |
+| What starts by itself | Services, run keys, startup folders, scheduled tasks and WMI of Windows; launch agents and background items of macOS; on Linux cron, `at`, systemd (services, timers, sockets, watched paths, generators), login scripts, kernel modules, PAM, udev and the commands apt runs |
+| Logins of Linux and macOS | `wtmp`, `btmp`, `lastlog`, `utmpx`, the databases `wtmp.db` and `lastlog2.db` of newer distributions, and the list `last` printed when those are missing |
+| The rest | Prefetch, Amcache, ShimCache, SRUM, Defender's detection history, shortcuts and jump lists with the times of the files they point to, shell histories, SSH keys and known computers, Docker and Podman, trash, crash reports of macOS, traces of .NET programs, the cache of `certutil` |
 
 *Every time of every file* and *Every registry key* can be left out before reading. A row without a
 known meaning is grey; **Background** hides those rows.
@@ -68,7 +152,7 @@ known meaning is grey; **Background** hides those rows.
 * **Filter** leaves only the rows that fit, **Find** marks them and jumps from one to the next (F3).
   Words have to be somewhere in the row, its raw fields included. `"two words"` as they stand,
   `-word` for rows without it, `a|b` for one of them, `re:mimi(katz|lib)` for a pattern.
-  `user:` `host:` `source:` `sourcetype:` `type:` `path:` `cmd:` `process:` `parent:` `ip:` `target:` `file:`
+  `user:` `host:` `source:` `sourcetype:` `type:` `summary:` `path:` `cmd:` `process:` `parent:` `ip:` `target:` `file:`
   `note:` `id:` look in one column, `row:1234` or `row:1200-1240` go by the number of the row, and any raw field goes by its name: `LogonType:10`,
   `RecordID:4711`, `event.action:DnsRequest`; `DomainName:` also finds `crowdstrike.DomainName`.
 * Click a column's name: sort, tick values, filter by text, hide. Drag it to move it, drag its edge
@@ -114,15 +198,16 @@ A row has a tree only when a record proves it:
 
 | Rows | Why they belong to a process |
 |---|---|
-| Sysmon 1, Security 4688, CrowdStrike Falcon, Elastic, auditd, process accounting, process lists (Velociraptor, WMI, Volatility, `ps`) | they record its start |
+| Sysmon 1, Security 4688, CrowdStrike Falcon, Elastic, auditd, process accounting, process lists (Velociraptor, WMI, Volatility, Kangal, `ps`) | they record its start |
 | all other rows of Sysmon, Falcon and Elastic | they have the id of the process, which never comes again |
-| Security 5156, 4663 ..., PowerShell 4103 and 4104, TaskScheduler 129, and others with a PID | a process with this PID **and** this name was running on that computer then: after its start, before its end, in the same run of Windows |
+| Security 5156, 4663 ..., PowerShell 4103 and 4104, TaskScheduler 129, and others with a PID | a process with this PID **and** this name was running on that computer then: after its start, before its end, in the same run of the system |
 
 A name alone is not enough: Prefetch, Amcache, ShimCache, BAM, UserAssist, SRUM and the `$MFT` have no tree. Nor has a computer
 that recorded nothing but Windows booting, as every client without process auditing does (4688 of `smss`, `csrss`, `services`
-and the like). T says so.
+and the like). T says so. On a Mac or Linux computer without an EDR, a list of the running programs is the only source: it knows
+what ran at the collection, not what had ended before.
 
-A dashed line is a link by PID and time alone (Windows hands a PID out again), a dashed box a process whose own start is not
+A dashed line is a link by PID and time alone (a PID is handed out again), a dashed box a process whose own start is not
 in the log.
 
 **What started it.** The panel of a row that names a program or script has a section for it. *It did:* the task with PID, time,
@@ -161,10 +246,14 @@ While the evidence is read, each kind of artefact has a line with its percentage
 so on, and in red how many of its files are not readable. The trail above goes as far as the reading is, and lights up a
 print for each artefact that is done (`URMA_MOTION=off` in the environment keeps it still). Afterwards the button *Evidence* carries that number.
 
-**Evidence** begins with the same by artefact: how much was read, how many files are not readable or have
+**Evidence** begins with the collections: tool, version, computer, whether the tool came to its end, how many files it says it copied
+and whether they are all here, and whether Urma was tested on this kind. `urma-cli` prints the same.
+
+Then comes the same by artefact: how much was read, how many files are not readable or have
 gaps, and how many rows came out of them. *Not in this evidence* names what one would expect of such a computer and
-is not there: not collected, or never on it. 100 % means that every file of the kind was read and that no
-damage was noticed in it, not that nothing was deleted before.
+is not there: not collected, or never on it. Where a file table or another list of the files is there to compare, it says which of
+them were *on the computer, but not collected*. 100 % means that every file of the kind was read and that no
+damage was noticed in it, not that nothing was deleted before. *Read, no rows* means that all files of the kind are empty.
 
 *Every file*, or a click on an artefact, lists the files one by one, those inside packages included, with one result
 each. The numbers above the list add up to the number of files; click one to see only those. *Save this
@@ -174,8 +263,8 @@ list* writes it as CSV, `urma-cli --files list.csv` does the same.
 |---|---|
 | Read | Everything this program knows about in it is in the timeline |
 | Read, see note | Something is missing or in doubt: damaged records, lines without a time, a zone that does not fit |
-| No times in it | Understood, but nothing says when something happened: a CSV without a column of times |
-| Empty | Nothing in it |
+| No times in it | Understood, but nothing in it says when something happened, or nothing of interest was found. The note says which |
+| Empty | The file is empty, or the collector looked for it and found nothing |
 | No reader | This program does not read this kind; the note says what it is |
 | Not readable | Damaged, encrypted, or not what its name says |
 | Left out on purpose | Such as the logs of the collection tool about its own work |
@@ -190,8 +279,31 @@ times of the files in it are in the timeline, the files are not read. What is in
 computer, and may be what your antivirus is waiting for. *Options* has a switch to open all of them; old logs in the
 log folders of the system are always read. Links are not followed.
 
+An archive or a raw image in pieces is read as one: lay all pieces into one folder and give the first, or the folder. If one is
+missing, or an archive is damaged or cut off, it stands under *Read, see note* or *Not readable* with the place where it ends. Files
+in it that could not be unpacked are listed by name.
+
 What is on the disk but not in this list was not collected. Of disk images only the places known to hold
 artefacts are taken, and other files are not listed.
+
+## Collections of a Mac
+
+**UAC** and **Kangal** are both read as they come. They see different things, and can go into one case: *Add evidence*. What both
+of them have can then stand there twice.
+
+* [Kangal](https://github.com/DataDog/kangal) writes a file of JSON for each of its modules, with one record in a line. Give the `.tar`, the unpacked
+  folder or single files. Collect with `-m all`: its group `triage` leaves out the file events and the unified log, which tell most of
+  the story. They can be large; Urma reads them piece by piece.
+* [UAC](https://github.com/tclahr/uac) copies the files themselves, and keeps what many commands print. Give its archive as it is.
+* The time of a row is the time of the event as Kangal says it. What has none, such as open connections and connected devices,
+  stands at the time of the collection, and the row says so. A command from a shell history without times stands at the last change of
+  that file.
+* *Evidence* repeats what Kangal says about itself. *Found nothing* is not a proof: macOS 15, for example, can leave the commands of
+  `sudo` out of its log, and then only the process list or a shell history has them.
+* **The unified log** is read from a `.logarchive`, from the folders `diagnostics` and `uuidtext` as they lie in `/private/var/db`, and
+  from Kangal. Many messages hide names as `<private>`; that is how macOS wrote them.
+* **Background** hides what macOS does by itself: its own startup items and services, permissions the system gave to its own programs,
+  cookies, most file events. Shells and tools such as `osascript`, `curl` or `sudo` are never hidden for being part of macOS.
 
 ## Ask the case with an AI
 
@@ -364,7 +476,10 @@ finding is Critical and 10 are High.
 ## Limits
 
 * The unified log of macOS: in the super timeline every message of some twenty programs that
-  matter to an investigation (`sshd`, `sudo`, `loginwindow`, `screensharingd`...); of the others only the number is given.
+  matter to an investigation (`sshd`, `sudo`, `loginwindow`, `screensharingd`...), and of the kernel and launchd those with a known
+  meaning; of the others only the number is given. The wordings were taken from macOS 10.13, 11, 12 and 15. Another version can
+  say the same in other words: then the message stands there as it is.
+* Most modules of Kangal were tried with real collections (macOS 15), the others were written after its documentation.
 * Linux volumes in disk images: the time of the last change of the metadata is not available.
 * The import from Elastic and Falcon was built on the public test records of Elastic's integration (322
   kinds of events, raw and as documents), not on a live system. An EDR keeps a selection of what
@@ -377,8 +492,15 @@ finding is Critical and 10 are High.
 * Files compressed or encrypted by NTFS itself are named in *Evidence*, not read.
 * Shadow copies are read from the running computer, not from inside disk images.
 * No carving of unallocated space and no memory images.
-* Not read, but named in *Evidence*: ETL traces, `$LogFile`, the index of Windows Search, notifications,
-  RDP bitmap caches, mailboxes.
+* Not read, but named in *Evidence*. Of Windows: ETL traces, `$LogFile`, old event logs (`.evt`), the index of Windows Search,
+  notifications, pictures in thumbnail and RDP caches, mailboxes, logs of OneDrive (`.odl`), *Collections* of Edge. Of macOS: Biome, the
+  audit trail (`/var/audit`), old `.asl` logs, use of the network (`netusage.sqlite`), the power log, windows to open again, recent items.
+  Of Linux: messages of the kernel in `dmesg` (they are in the journal with exact times), the index of a desktop (Tracker), crash dumps.
+* Of what the commands of UAC printed, the lists with a use for a timeline are read. The others show how the computer was set up at that moment (network,
+  firewall, disks, loaded modules, installed packages) and stand in *Evidence* with the command: look at them there.
+* **A paused virtual machine.** `ps` counts the start of a program back from now and does not know of pauses, so it can name a time that is
+  days too late. When UAC brought `/proc`, Urma takes the moment that proves the program was there already, says *First seen*, and keeps
+  the time of `ps` in the field `StartListed`. Without `/proc` the wrong time cannot be noticed.
 * Old event-log records of a provider the table does not know show their values without names. The table was made
   from public logs of Windows 7 to Server 2022.
 * The days of User Access Logging are as the server counted them; the times are UTC.

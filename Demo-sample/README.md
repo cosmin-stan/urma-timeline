@@ -26,7 +26,7 @@ a backup account that signs in every evening. The attack takes 17 hours. All tim
    203.0.113.50|198.51.100.23|meetnow
    ```
 
-   > 33 rows out of 190,000: the whole attack over a Mac, a Linux server and a Windows PC, in order.
+   > 34 rows out of 190,000: the whole attack over a Mac, a Linux server and a Windows PC, in order.
 5. **How did they get from the server to the PC?** Type `10.20.1.15 host:fin`: failed logons from the web server, then `svc_backup`
    signs in, over Remote Desktop.
 6. **Who started what?** Type `user:svc_backup has:tree`, click the row of `robocopy` and press **T**.
